@@ -1,0 +1,46 @@
+{
+  "backtest_older_month": {
+    "pages": 7713,
+    "base_rate": 0.34,
+    "precision_at_50": 0.88
+  },
+  "newest_month": {
+    "page1_pages": 7127,
+    "clients": 28,
+    "flagged": 2234,
+    "queue_pages": 865,
+    "refresh_watchlist_pages": 102
+  },
+  "pages_per_action": {
+    "MONITOR": 3392,
+    "PROTECT": 2768,
+    "CHECK_LAST_EDIT": 404,
+    "REVIEW_TITLE_META": 307,
+    "CHECK_DATA_FIRST": 154,
+    "REVIEW_REFRESH": 102
+  },
+  "top50": {
+    "actions": {
+      "CHECK_LAST_EDIT": 24,
+      "REVIEW_TITLE_META": 23,
+      "CHECK_DATA_FIRST": 3
+    },
+    "low_both_months": 35,
+    "biggest_client_share": 0.6,
+    "share_of_queue_missed_clicks": 0.39
+  },
+  "tier_median_ctr_pct": {
+    "older_month": {
+      "page_1": 0.214,
+      "top_3": 0.189
+    },
+    "newest_month": {
+      "page_1": 0.274,
+      "top_3": 0.501
+    }
+  },
+  "assumptions_not_measured": {
+    "minutes_per_page": 20,
+    "share_won_back": 0.25
+  }
+}
