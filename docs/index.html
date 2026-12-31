@@ -47,15 +47,17 @@
 <main>
 <section id="abstract" class="abstract">
   <h2>Abstract</h2>
-  <p>Some articles rank on page 1 of Google but get very few clicks, and an editor has time to check only some of them, so I asked which ones to open first. I used an anonymized snapshot of 7,713 page-1 pages from 28 clients, scored them on one month of search data and checked them on the next month. I compared a simple rule, which ranks pages by the clicks they miss against normal pages at a similar position, with three machine learning models tested on clients they had never seen. Of the rule's top 50 pages, 88% still had a low click rate one month later, against about 74% to 78% for the models and 34% for random picks. The result is a ranked list that helps an editor decide where to look first, and it does not show that changing a page brings more clicks.</p>
+  <p>FlyRank publishes and improves content for many clients, and some of those articles rank on page 1 of Google but get very few clicks, so I asked which ones an editor should check first. I used an anonymized snapshot of 7,713 page-1 pages from 28 clients, scored them on one month of search data and checked them on the next month. I compared a simple rule, which ranks pages by the clicks they miss against normal pages at a similar position, with three machine learning models tested on clients they had never seen. Of the rule's top 50 pages, 88% still had a low click rate one month later, against about 74% to 78% for the models and 34% for random picks. For FlyRank's problem, the result is a ranked list that helps an editor decide where to look first, and it does not show that changing a page brings more clicks.</p>
 </section>
 
 <section id="problem">
   <h2>1. Problem</h2>
+  <p>FlyRank writes and publishes content for its clients, then watches the search data to see which pages need work. With thousands of pages, the hard part is choosing which one a person should fix first. I worked on one piece of that problem: Pages that already rank well but don't get the clicks.</p>
   <p>One page in this dataset had almost 169,000 impressions in a month and got 36 clicks. Its average position was 2.3, so Google was showing it near the top. Almost nobody clicked.</p>
-  <p>A content team can have hundreds of pages like this. Checking one takes time: Someone has to open the search results, read the title and find out what changed. I assumed a team can check about 50 pages a month.</p>
+  <p>A content team can have hundreds of pages like this. FlyRank's product already uses hand-written rules to flag pages that need attention. A person still has to check them, and checking one takes time: Someone has to open the search results, read the title and find out what changed. I assumed a team can check about 50 pages a month.</p>
   <p><strong>The question:</strong> Which 50 pages should they open first? And does a machine learning model choose them better than one simple rule?</p>
   <p>The obvious answers don't work well. If you take the biggest pages, most of them are fine. If you take the pages with the lowest click rate, you mostly get tiny pages with almost nothing to win.</p>
+  <p><strong>What I found for this problem:</strong> A simple, readable rule was enough to choose a short monthly list. The models were only useful for much longer lists. I did not have FlyRank's own flags in the data, so I can't say how my rule compares with them.</p>
 </section>
 
 <section id="data">
