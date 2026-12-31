@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Which page-1 articles should an editor check first? | Uzair Mujtaba</title>
+  <meta name="description" content="A simple rule found page-1 articles whose low click rate lasted: 88% of its top 50, against 34% for random picks and about 74% to 78% for three machine learning models.">
+  <meta name="author" content="Uzair Mujtaba">
+  <link rel="canonical" href="https://zr-mujtaba.github.io/FlyRank-AI_ML-Internship/">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://zr-mujtaba.github.io/FlyRank-AI_ML-Internship/">
+  <meta property="og:title" content="Which page-1 articles should an editor check first?">
+  <meta property="og:description" content="I tested one simple rule against three machine learning models on 7,713 real, anonymized pages.">
+  <meta property="og:image" content="https://zr-mujtaba.github.io/FlyRank-AI_ML-Internship/img/share.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.png">
+  <link rel="preload" href="inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="paper.css?v=1">
+</head>
+<body>
+<a class="skip" href="#abstract">Skip to the paper</a>
+
+<header class="top">
+  <p class="kind">Research paper</p>
+  <h1>Which page-1 articles should an editor check first?</h1>
+  <p class="sub">One simple rule against three machine learning models, tested on 7,713 real pages</p>
+  <p class="by">By <a href="https://zr-mujtaba.github.io/">Uzair Mujtaba</a>, Computer Science student at FAST-NUCES Lahore</p>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="Sections">
+  <ol>
+    <li><a href="#abstract">Abstract</a></li>
+    <li><a href="#problem">Problem</a></li>
+    <li><a href="#data">Data</a></li>
+    <li><a href="#method">Methodology</a></li>
+    <li><a href="#results">Results</a></li>
+    <li><a href="#limits">Limitations</a></li>
+    <li><a href="#actions">Recommendations</a></li>
+    <li><a href="#repro">Reproducibility</a></li>
+    <li><a href="#credit">Acknowledgments</a></li>
+  </ol>
+</nav>
+
+<main>
+<section id="abstract" class="abstract">
+  <h2>Abstract</h2>
+  <p>Some articles rank on page 1 of Google but get very few clicks, and an editor has time to check only some of them, so I asked which ones to open first. I used an anonymized snapshot of 7,713 page-1 pages from 28 clients, scored them on one month of search data and checked them on the next month. I compared a simple rule, which ranks pages by the clicks they miss against normal pages at a similar position, with three machine learning models tested on clients they had never seen. Of the rule's top 50 pages, 88% still had a low click rate one month later, against about 74% to 78% for the models and 34% for random picks. The result is a ranked list that helps an editor decide where to look first, and it does not show that changing a page brings more clicks.</p>
+</section>
+
+<section id="problem">
+  <h2>1. Problem</h2>
+  <p>One page in this dataset had almost 169,000 impressions in a month and got 36 clicks. Its average position was 2.3, so Google was showing it near the top. Almost nobody clicked.</p>
+  <p>A content team can have hundreds of pages like this. Checking one takes time: Someone has to open the search results, read the title and find out what changed. I assumed a team can check about 50 pages a month.</p>
+  <p><strong>The question:</strong> Which 50 pages should they open first? And does a machine learning model choose them better than one simple rule?</p>
+  <p>The obvious answers don't work well. If you take the biggest pages, most of them are fine. If you take the pages with the lowest click rate, you mostly get tiny pages with almost nothing to win.</p>
+</section>
+
+<section id="data">
+  <h2>2. Data</h2>
+  <p>I used the anonymized starter file of the FlyRank ML Internship dataset, <code>content_refresh_anonymized.csv</code>. It is one table and one snapshot, with one row per page. The full release has about 79 million rows. I did not use it for these results.</p>
+  <dl class="windows">
+    <div><dt>Score month</dt><dd>Days 31 to 60 before the snapshot. The rule and the models score pages on these clicks and impressions.</dd></div>
+    <div><dt>Check month</dt><dd>The last 30 days. Used only to see what happened next.</dd></div>
+  </dl>
+  <p>I kept only pages where a click rate means something:</p>
+  <div class="scroll"><table>
+    <caption>Table 1. From 30,000 pages to 7,713</caption>
+    <thead><tr><th scope="col">Step</th><th scope="col">Why</th><th scope="col" class="n">Pages</th><th scope="col" class="n">Clients</th></tr></thead>
+    <tbody>
+      <tr><td>All pages in the file</td><td></td><td class="n">30,000</td><td class="n">32</td></tr>
+      <tr><td>Has a Google position</td><td>Position 0 means no data</td><td class="n">28,795</td><td class="n">31</td></tr>
+      <tr><td>Average position 1 to 10</td><td>I study page 1 only</td><td class="n">12,983</td><td class="n">30</td></tr>
+      <tr><td>100+ impressions in the score month</td><td>With fewer, the click rate is mostly luck</td><td class="n">7,902</td><td class="n">28</td></tr>
+      <tr><td>30+ impressions in the check month</td><td>Needed to measure the result</td><td class="n">7,713</td><td class="n">28</td></tr>
+    </tbody>
+  </table></div>
+  <p>The file has only hashed page and client IDs. It has no client names, web addresses, titles or search queries.</p>
+</section>
+
+<section id="method">
+  <h2>3. Methodology</h2>
+  <h3>Words I use</h3>
+  <ul>
+    <li><strong>Click rate (CTR):</strong> Clicks divided by impressions, as Google Search Console counts them <a href="#ref2">[2]</a>.</li>
+    <li><strong>Tier:</strong> Pages at position 1 to 3 are one group, and pages from 3 to 10 are the other. I compare a page only with its own group.</li>
+    <li><strong>Low:</strong> The page's click rate is below half of its tier's median. The medians in the score month were 0.19% for the top tier and 0.21% for the other.</li>
+  </ul>
+  <h3>The baseline: My rule</h3>
+  <p>The rule needs no training. It flags every low page and ranks the flagged pages by missed clicks:</p>
+  <p class="formula">Missed clicks = impressions × (tier median CTR − page CTR)</p>
+  <h3>The label</h3>
+  <p>A pick is right if the page is <strong>still low in the check month</strong>. About 34% of all pages are low in that month, so random picks would be right 34% of the time. This is the base rate.</p>
+  <h3>The models</h3>
+  <p>I trained Logistic Regression, a small Decision Tree and a Random Forest. They use score-month clicks and impressions, position, page age, word count, keyword data, content type and search intent. IDs are never features.</p>
+  <h3>Validation</h3>
+  <p>I split the data by client, so a model is always tested on clients it never saw <a href="#ref3">[3]</a>. One split can be lucky, so I made five and report the average. The main measure is precision at 50: The share of the top 50 pages that stayed low.</p>
+  <h3>Leakage checks</h3>
+  <p>A leak means the model can see part of the answer. It is a common reason why published machine learning results don't hold up <a href="#ref1">[1]</a>.</p>
+  <ul>
+    <li>No columns from the check month are used as click or impression features.</li>
+    <li>No duplicate pages, and no client in both training and test data.</li>
+    <li>I added a leak on purpose. Precision jumped to 100%, so my check can catch one.</li>
+    <li>One overlap is left: Average position covers all 90 days, so it includes the check month. Without it the forest's results stay about the same.</li>
+  </ul>
+  <p><strong>My main assumption:</strong> Pages in the same tier are similar enough to compare.</p>
+</section>
+
+<section id="results">
+  <h2>4. Results</h2>
+  <h3>The simple rule chose the best 50 pages</h3>
+  <figure>
+    <picture><source media="(max-width: 640px)" srcset="img/methods-phone.svg"><img src="img/methods-wide.svg" alt="Bar chart of precision at 50. My rule 88%, Decision Tree 78%, Logistic Regression 75%, Random Forest 74%, sort by lowest CTR 64%, sort by most impressions 26%. Random picks 34%."></picture>
+    <figcaption><strong>Figure 1.</strong> Share of each method's top 50 pages that stayed low. The rule got 44 of 50 right. Models show the average of five splits by client.</figcaption>
+  </figure>
+  <p>Sorting by impressions was worse than random picks. Sorting by lowest click rate was better, but half of its top 50 pages had about 300 impressions or fewer. The rule uses both numbers together, and it did better than either one alone.</p>
+  <div class="scroll"><table>
+    <caption>Table 2. All methods on the same 7,713 pages</caption>
+    <thead><tr><th scope="col">Method</th><th scope="col" class="n">Top 50</th><th scope="col" class="n">Range over 5 splits</th><th scope="col" class="n">Top 500</th><th scope="col" class="n">ROC-AUC</th></tr></thead>
+    <tbody>
+      <tr><td>Random picks (base rate)</td><td class="n">0.34</td><td class="n">–</td><td class="n">0.34</td><td class="n">0.50</td></tr>
+      <tr><td>Sort by most impressions</td><td class="n">0.26</td><td class="n">–</td><td class="n">0.24</td><td class="n">0.31</td></tr>
+      <tr><td>Sort by lowest CTR</td><td class="n">0.64</td><td class="n">–</td><td class="n">0.65</td><td class="n">0.76</td></tr>
+      <tr class="hl"><td>My rule</td><td class="n">0.88</td><td class="n">No training</td><td class="n">0.69</td><td class="n">0.71</td></tr>
+      <tr><td>Logistic Regression</td><td class="n">0.75</td><td class="n">0.70 to 0.80</td><td class="n">0.74</td><td class="n">0.76</td></tr>
+      <tr><td>Decision Tree</td><td class="n">0.78</td><td class="n">0.70 to 0.84</td><td class="n">0.71</td><td class="n">0.79</td></tr>
+      <tr><td>Random Forest</td><td class="n">0.74</td><td class="n">0.68 to 0.78</td><td class="n">0.75</td><td class="n">0.81</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>The forest was better for long lists</h3>
+  <figure>
+    <picture><source media="(max-width: 640px)" srcset="img/list-length-phone.svg"><img src="img/list-length-wide.svg" alt="Line chart. The rule starts at 88% for short lists and falls to 60% at 1,000 pages. The Random Forest stays between 72% and 76%. The lines cross between 300 and 400 pages."></picture>
+    <figcaption><strong>Figure 2.</strong> The rule wins on short lists. From about 400 pages, the forest is better.</figcaption>
+  </figure>
+  <details><summary>See the numbers for Figure 2</summary>
+    <div class="scroll"><table>
+      <thead><tr><th scope="col">Pages in the list</th><th scope="col" class="n">My rule</th><th scope="col" class="n">Random Forest</th></tr></thead>
+      <tbody>
+        <tr><td>25</td><td class="n">0.88</td><td class="n">0.76</td></tr>
+        <tr><td>50</td><td class="n">0.88</td><td class="n">0.74</td></tr>
+        <tr><td>75</td><td class="n">0.92</td><td class="n">0.76</td></tr>
+        <tr><td>100</td><td class="n">0.91</td><td class="n">0.74</td></tr>
+        <tr><td>150</td><td class="n">0.87</td><td class="n">0.74</td></tr>
+        <tr><td>200</td><td class="n">0.80</td><td class="n">0.74</td></tr>
+        <tr><td>300</td><td class="n">0.77</td><td class="n">0.75</td></tr>
+        <tr><td>400</td><td class="n">0.72</td><td class="n">0.75</td></tr>
+        <tr><td>500</td><td class="n">0.69</td><td class="n">0.75</td></tr>
+        <tr><td>700</td><td class="n">0.63</td><td class="n">0.73</td></tr>
+        <tr><td>1,000</td><td class="n">0.60</td><td class="n">0.72</td></tr>
+      </tbody></table></div>
+  </details>
+  <p>The two also choose very different pages. The rule's top 50 had about 37,800 impressions each (median). The forest's had about 130. It likes tiny pages with zero clicks, where there is little to win.</p>
+
+  <h3>An easy test would have fooled me</h3>
+  <figure>
+    <picture><source media="(max-width: 640px)" srcset="img/split-phone.svg"><img src="img/split-wide.svg" alt="Dot chart of the Random Forest in ten tests. With random splits it scores 84% to 92%, average 89%. With splits by client it scores 68% to 78%, average 74%."></picture>
+    <figcaption><strong>Figure 3.</strong> The same forest looks much better when it is tested on clients it already knows. Each dot is one split, and two random splits share the dot at 92%.</figcaption>
+  </figure>
+  <p>With a random split the forest reached 89%, about the same as my rule. I could have written that the model is as good as the rule. On new clients it was 74%. A likely reason is that pages of one client look alike, so the forest had already seen similar pages.</p>
+
+  <h3>How sure I am</h3>
+  <ul>
+    <li><strong>The rule beats random picks:</strong> I drew 1,000 random mixes of clients. In the middle 95% of them, the rule's result was between 68% and 98%. That is 34 to 62 points above the base rate.</li>
+    <li><strong>The rule beats the forest:</strong> This is likely, but not certain. In the same test the gap goes from −2 to +32 points.</li>
+    <li><strong>One client is very big:</strong> It has 45% of the pages. Without it, the rule still gets 84%.</li>
+  </ul>
+</section>
+
+<section id="limits">
+  <h2>5. Limitations</h2>
+  <ul>
+    <li><strong>This is not cause and effect.</strong> I observed that a low click rate often stays low. I did not test if a new title brings more clicks.</li>
+    <li><strong>The label is close to the rule.</strong> Both compare the click rate with the tier median, one month apart. So the score shows how long the problem lasts, not how easy it is to fix.</li>
+    <li><strong>There is no untouched test.</strong> I designed the rule on this same snapshot. A new month of data would be a fairer test.</li>
+    <li><strong>The data is one snapshot from 28 clients.</strong> The results may not hold for other sites.</li>
+    <li><strong>Average position covers all 90 days.</strong> I use it to choose page-1 pages, so that choice includes some information from the check month.</li>
+    <li><strong>Pages that almost disappeared are missing.</strong> I dropped 189 pages with fewer than 30 impressions in the check month.</li>
+    <li><strong>A low click rate is not always a bad title.</strong> Google may answer the question itself, ads may take the clicks, or the page may show for the wrong searches.</li>
+  </ul>
+</section>
+
+<section id="actions">
+  <h2>6. Ranked recommendations</h2>
+  <p>I then used the same rule on the newest 30 days, because an editor needs today's list. It gave a queue of 865 pages. I can't check this new list yet, because its next month has not happened.</p>
+  <ol class="recs">
+    <li><strong>Check the first 50 pages each month, then stop.</strong> They cover 39% of the missed clicks in the queue.</li>
+    <li><strong>Find the reason before you touch the title.</strong> Each page has a code that says how to start (Table 3).</li>
+    <li><strong>Then review the title and meta description.</strong> Open the Google results page and see what the reader sees.</li>
+    <li><strong>Use the forest only for lists of 400 pages or more.</strong> Below that, the rule did better.</li>
+    <li><strong>Write down what you changed and when.</strong> This is the data needed to test if a new title really helps.</li>
+  </ol>
+  <figure>
+    <picture><source media="(max-width: 640px)" srcset="img/coverage-phone.svg"><img src="img/coverage-wide.svg" alt="Line chart. The first 50 pages cover 39% of the missed clicks in the queue. The line rises fast and then flattens towards 865 pages."></picture>
+    <figcaption><strong>Figure 4.</strong> A short list covers a large part of the missed clicks. After that, each extra page adds less.</figcaption>
+  </figure>
+  <div class="scroll"><table>
+    <caption>Table 3. What to do with each group of pages</caption>
+    <thead><tr><th scope="col">Action</th><th scope="col">When</th><th scope="col" class="n">In top 50</th><th scope="col" class="n">All pages</th></tr></thead>
+    <tbody>
+      <tr><td>Check the data first</td><td>Low, with zero clicks or a sudden jump in impressions</td><td class="n">3</td><td class="n">154</td></tr>
+      <tr><td>Check the last edit</td><td>Low, and updated in the last 30 days</td><td class="n">24</td><td class="n">404</td></tr>
+      <tr><td>Review title and meta</td><td>Low, none of the above</td><td class="n">23</td><td class="n">307</td></tr>
+      <tr><td>Consider a refresh</td><td>Normal click rate, but old and fading. Not validated</td><td class="n">0</td><td class="n">102</td></tr>
+      <tr><td>Only watch</td><td>Under 1,000 impressions a month</td><td class="n">0</td><td class="n">3,392</td></tr>
+      <tr><td>Leave it alone</td><td>Everything else</td><td class="n">0</td><td class="n">2,768</td></tr>
+    </tbody>
+  </table></div>
+  <p><strong>A person decides every time.</strong> Nobody should publish titles, delete pages or refresh pages in bulk from this list alone. One client also has 30 of the first 50 pages, so a team with many clients should make one list per client.</p>
+</section>
+
+<section id="repro">
+  <h2>7. Reproducibility</h2>
+  <p>All code and the data file are in <a href="https://github.com/zr-mujtaba/FlyRank-AI_ML-Internship">my GitHub repo</a>. The <a href="https://github.com/zr-mujtaba/FlyRank-AI_ML-Internship/blob/main/work/notebooks/capstone.ipynb">capstone notebook</a> makes every result and chart on this page. It runs in about one to two minutes, and you can <a href="https://colab.research.google.com/github/zr-mujtaba/FlyRank-AI_ML-Internship/blob/main/work/notebooks/capstone.ipynb">open it in Colab</a>.</p>
+  <p>The random seeds are fixed. Model numbers can still move a little with another version of scikit-learn. The rule's numbers don't change.</p>
+  <ul>
+    <li><a href="https://github.com/zr-mujtaba/FlyRank-AI_ML-Internship/blob/main/work/notebooks/w04_baseline_score.ipynb">The rule and its first test</a></li>
+    <li><a href="https://github.com/zr-mujtaba/FlyRank-AI_ML-Internship/blob/main/work/notebooks/w05_model.ipynb">The three models</a></li>
+    <li><a href="https://github.com/zr-mujtaba/FlyRank-AI_ML-Internship/blob/main/work/notebooks/w06_validation_audit.ipynb">The validation audit, with the wrong picks</a></li>
+    <li><a href="https://github.com/zr-mujtaba/FlyRank-AI_ML-Internship/blob/main/work/notebooks/w07_action_playbook.ipynb">The action playbook</a></li>
+    <li><a href="https://github.com/zr-mujtaba/FlyRank-AI_ML-Internship/blob/main/work/outputs/capstone_metrics.json">All numbers in one file</a></li>
+  </ul>
+</section>
+
+<section id="credit">
+  <h2>8. Acknowledgments and data credit</h2>
+  <p>Built on the <a href="https://flyrank.ai">FlyRank ML Internship dataset</a>. Thank you to FlyRank for sharing real, anonymized search data with interns.</p>
+  <p>I used Claude, an AI assistant, to help with the code and the writing.</p>
+  <h3>References</h3>
+  <ol class="refs">
+    <li id="ref1">Kapoor, S. and Narayanan, A. (2023). <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10499856/">Leakage and the reproducibility crisis in machine-learning-based science</a>. Patterns, 4(9), 100804.</li>
+    <li id="ref2">Google Search Console Help. <a href="https://support.google.com/webmasters/answer/7042828">What are impressions, position, and clicks?</a></li>
+    <li id="ref3">scikit-learn. <a href="https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.GroupKFold.html">GroupKFold</a>, the split by client.</li>
+  </ol>
+</section>
+</main>
+</div>
+</body>
+</html>
